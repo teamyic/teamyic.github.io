@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jashandeep Times</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-title" content="Jashandeep Times">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;background:#fff;color:#111}
+body{display:grid;place-items:center;font:16px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:120px;height:120px;border-radius:26px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+h1{font-size:20px;margin:16px 0 4px}
+p{margin:0;color:#666;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="Jashandeep Times icon" width="120" height="120">
+<h1>Jashandeep Times</h1>
+<p id="msg">Opening…</p>
+<noscript><p>Turn on JavaScript to open the Times.</p></noscript>
+</main>
+<script>
+(function () {
+  // The destination is read from the address this page was opened with (?to=...),
+  // so it lives only in the Home Screen shortcut, never in these files.
+  var msg = document.getElementById("msg");
+  try {
+    var to = new URL(location.href).searchParams.get("to");
+    var u = to ? new URL(to) : null;
+    // Only allow Claude artifact pages, so this page can't be used to bounce anywhere else.
+    if (u && u.protocol === "https:" && u.hostname === "claude.ai" && u.pathname.indexOf("/artifact/") === 0) {
+      location.replace(u.href);
+      return;
+    }
+  } catch (e) {}
+  msg.textContent = "Open this from the Home Screen icon.";
+})();
+</script>
+</body>
+</html>
