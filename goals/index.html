@@ -157,7 +157,7 @@ $('body').addEventListener('click',e=>{
   try{const c=calc(),w=c.weekly;let ch={};try{ch=JSON.parse(localStorage.getItem(CHART)||'{}')}catch(x){}
    const t={calls:Math.ceil(w.c)};if(inc()){t.meet=Math.ceil(w.b);t.life=Math.ceil(w.a)}else{t.bmp=Math.ceil(w.b);t.recruit=Math.ceil(w.a)}
    ch.focus=S.focus||'inc';ch.targets=t;if(!ch.name)ch.name=S.name;if(!ch.ed)ch.ed=S.ed;localStorage.setItem(CHART,JSON.stringify(ch));S.sent=1;save();
-   $('msg').innerHTML='Sent. <a href="https://teamyic.github.io/100-points/">Open My Chart</a>'}catch(x){msg('Could not save here. Use your Goal Code instead.')}}
+   const P={g:{name:S.name,ed:S.ed,goal:S.goal,focus:S.focus||'inc',why:S.why},t:t,f:S.focus||'inc'};const L='https://teamyic.github.io/100-points/#yic='+btoa(unescape(encodeURIComponent(JSON.stringify(P)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');$('msg').innerHTML='Sent. <a href="'+L+'">Open My Chart</a>'}catch(x){msg('Could not save here. Use your Goal Code instead.')}}
 });
 $('dlgV').addEventListener('close',()=>{});
 $('vClose').addEventListener('click',()=>$('dlgV').close());

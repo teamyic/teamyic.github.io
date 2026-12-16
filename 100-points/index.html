@@ -263,6 +263,17 @@ const top0=()=>{window.scrollTo(0,0);setTimeout(()=>window.scrollTo(0,0),60);set
 let S={name:'',ed:'',targets:{},weeks:{}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---- Goal handoff: the Goal Builder's Open My Chart link carries the goal and weekly targets, so it works in any browser ---- */
+try{const m=/[#&]yic=([A-Za-z0-9_-]+)/.exec(location.hash||'');if(m){let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+ const d=JSON.parse(decodeURIComponent(escape(atob(b))))||{},cl=v=>String(v==null?'':v).replace(/[<>&"]/g,'').slice(0,120);
+ if(d.g&&+String(d.g.goal).replace(/[^0-9.]/g,'')>0){let o={};try{o=JSON.parse(localStorage.getItem('teamYicGoal.v1')||'{}')||{}}catch(x){}
+  o.name=cl(d.g.name);o.ed=cl(d.g.ed);o.goal=String(+String(d.g.goal).replace(/[^0-9.]/g,''));o.focus=d.g.focus==='team'?'team':'inc';o.why=cl(d.g.why);
+  localStorage.setItem('teamYicGoal.v1',JSON.stringify(o));
+  if(!S.name&&o.name)S.name=o.name;if(!S.ed&&o.ed)S.ed=o.ed}
+ if(d.f==='team'||d.f==='inc')S.focus=d.f;
+ if(d.t&&typeof d.t==='object'){const t={};Object.keys(d.t).forEach(k=>{const v=Math.round(+d.t[k]);if(/^[a-z]{2,10}$/.test(k)&&isFinite(v)&&v>=0&&v<100000)t[k]=v});S.targets=t}
+ save();try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}}}catch(e){}
+
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
