@@ -88,7 +88,7 @@ dialog h3{margin:0 0 8px;font-size:20px}
 <script>
 {
 const KEY='teamYicGoal.v1',CHART='teamYicScoreboard.v1',$=id=>document.getElementById(id);
-const D0={name:'',ed:'',dInc:'',dFam:'',dTeam:'',focus:'',goal:'',why:'',base:'',passive:'',deal:2000,weeks:50,mtg:10,cpm:5,lic:50,ppr:2.5,cpp:5,f30:'',o1i:'',o1t:'',o2i:'',o2t:'',sign:''};
+const D0={name:'',ed:'',dInc:'',dFam:'',dTeam:'',focus:'',goal:'',why:'',base:'',passive:'',deal:2500,weeks:50,mtg:4,cpm:2.5,lic:25,ppr:4,cpp:2.5,f30:'',o1i:'',o1t:'',o2i:'',o2t:'',sign:''};
 let S=Object.assign({},D0),step=0;
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
