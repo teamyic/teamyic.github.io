@@ -192,7 +192,7 @@ header{background:light-dark(#dde1e7,#23262b);color:var(--ink);border-bottom:1px
 
  <details class="sec" id="secWhy"><summary><span>What Builds It</span><small id="whyS"></small></summary><div class="sb">
   <div class="why" id="why"></div>
-  <p class="fine">Examples only. Based on 50 working weeks, about $2,000 earned per Life / CI / DI deal and about half of recruits getting licensed, with points earned across the full chart. Investment and travel income builds over time. Real results depend on each person's work, products and contracts.</p>
+  <p class="fine">Examples only. Based on 50 working weeks, about $2,500 earned per Life / CI / DI deal and about half of recruits getting licensed, with points earned across the full chart. Investment and travel income builds over time. Real results depend on each person's work, products and contracts.</p>
  </div></details>
 
  <details class="sec" id="secGoal"><summary><span>My 2027 Goal</span><small id="goalS"></small></summary><div class="sb" id="goalB"></div></details>
@@ -253,7 +253,7 @@ const FT={inc:{calls:[50,1],posts:[5,1],train:[3,5],bmp:[0,2],meet:[10,2],recrui
  team:{calls:[50,1],posts:[5,1],train:[3,5],bmp:[10,2],meet:[5,2],recruit:[4,10],life:[0,15],inv:[0,1],travel:[0,1]}};
 const FN={inc:'Six-Figure Income',team:'Building My Dream Team'};
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const DEAL=2000,WKS=50;
+const DEAL=2500,WKS=50;
 const KEY='teamYicScoreboard.v1';
 const Q=["The calls you make today are the clients you meet next month.", "Nobody is coming to do your 100 points for you. That is the good news.", "Roar louder than your excuses.", "Small numbers, every single week. That is how big years are built.", "Your future team is waiting on the call you are avoiding.", "Show up on the days you don't feel like it. Those are the days that count.", "One more call. One more post. One more conversation.", "You don't need a perfect week. You need a full chart.", "Activity is the cure for doubt.", "Every licensed leader on this team started with one phone call.", "Protecting families is the work. Hitting your numbers is how you get to do more of it.", "Do the basics so well that results have no choice but to show up.", "Your chart doesn't lie. Make it say something you are proud of.", "Discipline today, freedom tomorrow.", "Be the reason someone's family is protected this week.", "Busy is not the goal. Booked is the goal.", "The best time to call was yesterday. The next best time is now.", "Champions are built on Tuesdays, not on stage.", "Train like a pro, prospect like a rookie.", "Your income follows your activity. Feed the activity.", "Make it a week your future self thanks you for.", "No zero days.", "Confidence comes from reps. Get your reps in.", "Leaders don't wait for motivation. They follow the plan.", "One presentation can change someone's whole future. Book it.", "Consistency beats talent when talent isn't consistent.", "You are building something bigger than a paycheque.", "Fill the chart first. Celebrate after.", "Ask one more person. The answer might be yes.", "Youngest-In-Charge means you take charge of your week.", "The pride lasts longer than the fear. Pick up the phone.", "Plant seeds every day. Harvest every month.", "Your goals don't care about your mood.", "Every no gets you closer to the next yes.", "Momentum is a choice you make every morning.", "Hit 100 this week, then do it again next week.", "Big dreams, daily numbers.", "Be coachable, be consistent, be counted.", "Your team rises to the standard you set.", "Roaring since 2019. Your turn to roar."];
 const $=id=>document.getElementById(id);
@@ -419,7 +419,7 @@ function makePdf(){
   `Life / CI / DI closed this week: ${ls} (about ${money(ls*WKS*DEAL)} a year at this pace). Recruits: ${rs} (about ${Math.round(rs*WKS/2)} licensed a year).`,
   `Investments closed: ${sum(w,'inv')}. Travel / referrals closed: ${sum(w,'travel')}.`].forEach(l=>{doc.text(l,M,y);y+=15});
  y+=8;doc.setFontSize(8);doc.setTextColor(120,120,115);
- doc.text('Examples only: 50 working weeks, $2,000 average per Life / CI / DI deal, half of recruits licensed. Actual results vary.',M,y);
+ doc.text('Examples only: 50 working weeks, $2,500 average per Life / CI / DI deal, half of recruits licensed. Actual results vary.',M,y);
  doc.text('Generated '+fmt(new Date(),{year:'numeric',month:'short',day:'numeric'})+' - Team YIC - Roaring Since 2019',M,y+12);
  return doc;
 }
