@@ -86,6 +86,7 @@ h2{font-size:clamp(22px,4vw,28px);margin:30px 0 4px;line-height:1.1}
 .btn{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;padding:0 10px}
 .btn.main{background:var(--red);border-color:var(--red);color:#fff}
 .note{min-height:22px;font-size:14px;color:var(--ok);text-align:center;margin-bottom:8px}
+.terr{color:light-dark(#b42318,#ff8a80);font-size:13px;font-weight:600;min-height:18px;margin:8px 0 0}
 .pts{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}
 .pts td,.pts th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
 .pts th{font-size:13px;color:var(--mute);font-weight:600}
@@ -212,6 +213,7 @@ Team YIC · Youngest-In-Charge · Roaring Since 2019<br>Your numbers stay on thi
  <h3>My Targets And Points</h3>
  <p class="fine" style="margin-top:0">Team minimums are set. You can raise any target to push yourself.</p>
  <table class="pts"><thead><tr><th>Activity</th><th>Weekly Target</th><th>Pts Each</th></tr></thead><tbody id="tBody"></tbody><tfoot><tr><td>Weekly Goal</td><td></td><td id="tGoal"></td></tr></tfoot></table>
+ <p class="terr" id="tErr" role="alert"></p><p class="fine" id="tNote"></p>
  <div class="acts"><button class="btn" id="tReset">Team Minimums</button><button class="btn main" id="tDone">Done</button></div>
 </dialog>
 <dialog id="dlgF">
@@ -285,7 +287,16 @@ let day=(today.getDay()+6)%7;
 const tgt=a=>Math.max(a.t,+S.targets[a.id]||0);
 const ap=(a,n)=>a.per?Math.floor(n/a.per)*a.p:n*a.p;
 const pe=a=>a.t===0?`Bonus · ${a.p} pt${a.p>1?'s':''} each`:a.per?`1 pt per ${a.per} calls`:`${a.p} pt${a.p>1?'s':''} each`;
-const goal=()=>A.reduce((s,a)=>s+ap(a,tgt(a)),0);
+const actGoal=()=>A.reduce((s,a)=>s+ap(a,tgt(a)),0);
+/* The 2027 goal from the Goal Builder sets the weekly goal when it needs more points than the activity targets (100 points a week = $100,000 or 100 licensed a year) */
+const goalNeed=()=>{try{const g=JSON.parse(localStorage.getItem('teamYicGoal.v1')||'null');if(!g)return 0;const n=+String(g.goal).replace(/[^0-9.]/g,'');if(!(n>0))return 0;const t=g.focus==='team';return t===(foc()==='team')?Math.ceil(t?n:n/1000):0}catch(e){return 0}};
+const goal=()=>Math.max(actGoal(),goalNeed());
+const MN={calls:'calls',meet:'meetings',life:'Life / CI / DI deals',bmp:'presentations',recruit:'recruits'};
+const minTxt=()=>{const ks=foc()==='team'?['calls','bmp','recruit']:['calls','meet','life'],Af=k=>A.find(a=>a.id===k),and=x=>x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0],pl=(n,k)=>n+' '+(n===1?MN[k].replace(/s$/,''):MN[k]);
+ const low=ks.filter(k=>S.targets[k]!=null&&+S.targets[k]<Af(k).t);
+ let h='<b>Team minimum:</b> '+and(ks.map(k=>pl(Af(k).t,k)))+' a week. '+(low.length?'Your goal needs '+and(low.map(k=>pl(+S.targets[k],k)))+', so your chart keeps the team minimum. ':'');
+ const n=goalNeed(),a=actGoal();if(n)h+=n>a?`<b>Your weekly goal: ${n} points.</b> Your activity targets add up to ${a}. Your 2027 goal needs ${n} a week, so the other ${n-a} come from extra closes, recruits, investments and travel.`:`<b>Your weekly goal: ${a} points.</b> Your targets cover your 2027 goal of ${n} points a week.`;
+ return h};
 const W=()=>{const k=iso(wk);if(!S.weeks[k])S.weeks[k]={};const w=S.weeks[k];A.forEach(a=>{if(!Array.isArray(w[a.id]))w[a.id]=[0,0,0,0,0,0,0]});return w};
 const sum=(w,id)=>w[id].reduce((s,v)=>s+v,0);
 const pts=w=>A.reduce((s,a)=>s+ap(a,sum(w,a.id)),0);
@@ -364,10 +375,14 @@ $('next').addEventListener('click',()=>{wk=add(wk,7);render()});
 
 function tRender(){
  $('tBody').innerHTML=A.map(a=>`<tr><td>${a.n}</td><td><input type="number" inputmode="numeric" min="${a.t}" value="${tgt(a)}" data-t="${a.id}" aria-label="${a.n} weekly target"></td><td>${a.per?'1 per '+a.per:a.p}</td></tr>`).join('');
- $('tGoal').textContent=goal()+' pts';
+ $('tGoal').textContent=goal()+' pts';$('tErr').textContent='';$('tNote').innerHTML=minTxt();
 }
 $('tgt').addEventListener('click',()=>{tRender();$('dlgT').showModal()});
-$('tBody').addEventListener('change',e=>{const i=e.target.closest('[data-t]');if(!i)return;const a=A.find(x=>x.id===i.dataset.t);const v=Math.max(a.t,Math.round(+i.value||0));S.targets[a.id]=v;i.value=v;save();$('tGoal').textContent=goal()+' pts';render()});
+$('tBody').addEventListener('change',e=>{const i=e.target.closest('[data-t]');if(!i)return;const a=A.find(x=>x.id===i.dataset.t);
+ const raw=String(i.value).trim(),n=+raw,mx=a.id==='calls'?1000:200;let er='';
+ if(raw===''||!isFinite(n))er=a.n+': use numbers only.';else if(n<0)er=a.n+' cannot be negative.';else if(n!==Math.floor(n))er=a.n+' must be a whole number.';else if(n<a.t)er='The team minimum for '+a.n.toLowerCase()+' is '+a.t+' a week.';else if(n>mx)er=n.toLocaleString('en-CA')+' '+a.n.toLowerCase()+' a week is too high. The most is '+mx.toLocaleString('en-CA')+'.';
+ if(er){i.value=tgt(a);$('tErr').textContent=er+' Your target stays at '+tgt(a)+'.';return}
+ S.targets[a.id]=n;i.value=n;save();$('tErr').textContent='';$('tGoal').textContent=goal()+' pts';$('tNote').innerHTML=minTxt();render()});
 $('tReset').addEventListener('click',()=>{S.targets={};save();tRender();render()});
 $('tDone').addEventListener('click',()=>$('dlgT').close());
 $('clr').addEventListener('click',()=>{$('cWk').textContent='the week of '+fmt(wk);$('dlgC').showModal()});
@@ -441,10 +456,11 @@ function renderGoal(){
  const before=today<gStart;
  $('goalS').textContent=before?'Starts Jan 1, 2027':Math.round(tot)+' / '+Math.round(want)+' pts';
  b.innerHTML=`<div class="lead"><b>${(g.name||'My')+(g.name?"'s":'')} Goal:</b> ${out(n)} by December 31, 2027${g.why?', so my family '+String(g.why).replace(/[&<>]/g,''):''}.</div>
- <div class="cards"><div class="c"><div class="t">Weekly Points Needed</div><div class="v">${Math.round(need*10)/10}</div></div>
+ <div class="cards"><div class="c"><div class="t">Weekly Points Needed</div><div class="v">${Math.ceil(need)}</div></div>
  <div class="c"><div class="t">Points Since Jan 1</div><div class="v">${Math.round(tot)} <small>/ ${Math.round(want)}</small></div></div>
  <div class="c"><div class="t">My Weekly Average</div><div class="v">${Math.round(pace*10)/10}</div></div>
  <div class="c"><div class="t">Pace For The Year</div><div class="v">${out(pace*(team?1:1000))}</div></div></div>
+ <p class="fine">${minTxt()}</p>
  <p class="fine">${before?'Your year starts January 1, 2027. Your weekly numbers count from that day.':(tot>=want?'You are on or ahead of your goal pace. Keep going.':'You are '+Math.round(want-tot)+' points behind your goal pace. One strong week closes the gap.')}</p>
  <div class="acts"><a class="btn" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;text-decoration:none" href="https://teamyic.github.io/goals/">Open My Goal Builder</a></div>`;
 }
